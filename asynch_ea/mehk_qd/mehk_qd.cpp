@@ -1,6 +1,7 @@
 #include <fstream>
 #include <string>
 #include <memory>
+#include <chrono>
 
 #include "mehk_qd.hpp"
 #include "apear/async_dealer.hpp"
@@ -72,11 +73,26 @@ int main(int argc, char** argv){
     }
 
     ame->set_post_eval_op([](std::vector<HKInd::Ptr>& pop){ //computing of descriptor
+        using time_point = std::chrono::time_point<std::chrono::steady_clock>;
+        time_point start;
+        if(!pop.empty())
+            start = std::chrono::steady_clock::now();
+
         ea_rg::RoboGrammarDescriptors descriptors;
         descriptors.use_all_descriptors();
         for(HKInd::Ptr &ind: pop)
             ind->set_descriptors(descriptors.compute_descriptor_vector(
                 std::dynamic_pointer_cast<ea_rg::RoboGrammarGenome>(ind->get_morph_genome())->get_graph()));
+        if(!pop.empty()){
+            time_point end = std::chrono::steady_clock::now();
+            auto elapsed = std::chrono::duration<double,std::milli>(end-start);
+            std::cout << "Post eval operation time " << elapsed.count() << " ms" << std::endl;
+            std::ofstream ofs("/home/leni/post_eval_op_time.csv",std::ios::out | std::ios::app);
+            if(!ofs)
+                std::cerr << "Unable to open post_eval_op_time.csv" << std::endl;
+            ofs << pop.size() << "," << elapsed.count() << std::endl;
+            ofs.close();
+        }
     });
     //initialise an archive
     if(apear_st::getParameter<apear_st::Integer>(param,"#archiveType").value == ea_rg::UNSTRUCTURED)
