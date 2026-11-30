@@ -186,27 +186,28 @@ descriptor_fct RoboGrammarDescriptors::max_limbs_length = [](const rg::Graph& gr
         if(graph.nodes_[i].attrs_.label_ == "limb_mount")
             limb_lengths[i] = 1;
     }
-    std::vector<const rg::Edge *> limb_links;
-    for(const rg::Edge& edge: graph.edges_){
+
+    std::vector<rg::Edge> limb_links;
+    for(rg::Edge edge: graph.edges_){
         std::string type;
         std::stringstream label(edge.attrs_.label_);
         std::getline(label,type,'_');
         if(type == "limb"){
-            limb_links.push_back(&edge);
+            limb_links.push_back(edge);
         }
     }
 
     //Then count with edges how many nodes are connect to these
     size_t i = 0;
     while(limb_links.size() > 0){
-        const rg::Edge *edge = limb_links[i];
-        if(limb_lengths.find(edge->head_) != limb_lengths.end()){
-            limb_lengths[edge->tail_] = limb_lengths[edge->head_] + 1;
-            limb_lengths.erase(edge->head_);
+        const rg::Edge &edge = limb_links[i];
+        if(limb_lengths.find(edge.head_) != limb_lengths.end()){
+            limb_lengths[edge.tail_] = limb_lengths[edge.head_] + 1;
+            limb_lengths.erase(edge.head_);
             limb_links.erase(limb_links.begin() + i);
-        }else if(limb_lengths.find(edge->tail_) != limb_lengths.end()){
-            limb_lengths[edge->head_] = limb_lengths[edge->tail_] + 1;
-            limb_lengths.erase(edge->tail_);
+        }else if(limb_lengths.find(edge.tail_) != limb_lengths.end()){
+            limb_lengths[edge.head_] = limb_lengths[edge.tail_] + 1;
+            limb_lengths.erase(edge.tail_);
             limb_links.erase(limb_links.begin() + i);
         }else{
             i++;
@@ -234,27 +235,28 @@ descriptor_fct RoboGrammarDescriptors::min_limbs_length = [](const rg::Graph& gr
         if(graph.nodes_[i].attrs_.label_ == "limb_mount")
             limb_lengths[i] = 1;
     }
-    std::vector<const rg::Edge *> limb_links;
-    for(const rg::Edge& edge: graph.edges_){
+
+    std::vector<rg::Edge> limb_links;
+    for(rg::Edge edge: graph.edges_){
         std::string type;
         std::stringstream label(edge.attrs_.label_);
         std::getline(label,type,'_');
         if(type == "limb"){
-            limb_links.push_back(&edge);
+            limb_links.push_back(edge);
         }
     }
 
     //Then count with edges how many nodes are connect to these
     size_t i = 0;
     while(limb_links.size() > 0){
-        const rg::Edge *edge = limb_links[i];
-        if(limb_lengths.find(edge->head_) != limb_lengths.end()){
-            limb_lengths[edge->tail_] = limb_lengths[edge->head_] + 1;
-            limb_lengths.erase(edge->head_);
+        const rg::Edge &edge = limb_links[i];
+        if(limb_lengths.find(edge.head_) != limb_lengths.end()){
+            limb_lengths[edge.tail_] = limb_lengths[edge.head_] + 1;
+            limb_lengths.erase(edge.head_);
             limb_links.erase(limb_links.begin() + i);
-        }else if(limb_lengths.find(edge->tail_) != limb_lengths.end()){
-            limb_lengths[edge->head_] = limb_lengths[edge->tail_] + 1;
-            limb_lengths.erase(edge->tail_);
+        }else if(limb_lengths.find(edge.tail_) != limb_lengths.end()){
+            limb_lengths[edge.head_] = limb_lengths[edge.tail_] + 1;
+            limb_lengths.erase(edge.tail_);
             limb_links.erase(limb_links.begin() + i);
         }else{
             i++;
@@ -282,27 +284,27 @@ descriptor_fct RoboGrammarDescriptors::median_limbs_length = [](const rg::Graph&
         if(graph.nodes_[i].attrs_.label_ == "limb_mount")
             limb_lengths[i] = 1;
     }
-    std::vector<const rg::Edge *> limb_links;
-    for(const rg::Edge& edge: graph.edges_){
+    std::vector<rg::Edge> limb_links;
+    for(rg::Edge edge: graph.edges_){
         std::string type;
         std::stringstream label(edge.attrs_.label_);
         std::getline(label,type,'_');
         if(type == "limb"){
-            limb_links.push_back(&edge);
+            limb_links.push_back(edge);
         }
     }
 
     //Then count with edges how many nodes are connect to these
     size_t i = 0;
     while(limb_links.size() > 0){
-        const rg::Edge *edge = limb_links[i];
-        if(limb_lengths.find(edge->head_) != limb_lengths.end()){
-            limb_lengths[edge->tail_] = limb_lengths[edge->head_] + 1;
-            limb_lengths.erase(edge->head_);
+        const rg::Edge &edge = limb_links[i];
+        if(limb_lengths.find(edge.head_) != limb_lengths.end()){
+            limb_lengths[edge.tail_] = limb_lengths[edge.head_] + 1;
+            limb_lengths.erase(edge.head_);
             limb_links.erase(limb_links.begin() + i);
-        }else if(limb_lengths.find(edge->tail_) != limb_lengths.end()){
-            limb_lengths[edge->head_] = limb_lengths[edge->tail_] + 1;
-            limb_lengths.erase(edge->tail_);
+        }else if(limb_lengths.find(edge.tail_) != limb_lengths.end()){
+            limb_lengths[edge.head_] = limb_lengths[edge.tail_] + 1;
+            limb_lengths.erase(edge.tail_);
             limb_links.erase(limb_links.begin() + i);
         }else{
             i++;
@@ -310,6 +312,7 @@ descriptor_fct RoboGrammarDescriptors::median_limbs_length = [](const rg::Graph&
                 i = 0;
         }
     }
+
     std::vector<double> lengths;
     for(const auto &limb_length: limb_lengths)
         lengths.push_back(limb_length.second);
