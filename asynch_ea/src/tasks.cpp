@@ -125,9 +125,11 @@ void MovementExploStability::compute_exploration_score(){
 
 
 void FlatTerrain::init(Sim &sim){
-
-    rd::Prop floor(rd::PropShape::BOX, 0, 0.5, {40.0,1.0,10.0});
-    sim.sim()->addProp(std::make_shared<rd::Prop>(floor), {0,0,0}, rd::Quaternion({1,0,0,0}));
+    if(!_initialized){
+        rd::Prop floor(rd::PropShape::BOX, 0, 0.5, {40.0,1.0,10.0});
+        sim.sim()->addProp(std::make_shared<rd::Prop>(floor), {0,0,0}, rd::Quaternion({1,0,0,0}));
+        _initialized = true;
+    }
 }
 
 
@@ -140,16 +142,18 @@ bool FlatTerrain::update(double time, Sim &sim){
 }
 
 void FlatArena::init(Sim &sim){
+    if(!_initialized){
+        rd::Prop floor(rd::PropShape::BOX, 0, 0.5, {_width,0.5,_length});
+        sim.sim()->addProp(std::make_shared<rd::Prop>(floor), {0,-0.5,0}, rd::Quaternion({1,0,0,0}));
 
-    rd::Prop floor(rd::PropShape::BOX, 0, 0.5, {_width,0.5,_length});
-    sim.sim()->addProp(std::make_shared<rd::Prop>(floor), {0,-0.5,0}, rd::Quaternion({1,0,0,0}));
-
-    rd::Prop wall(rd::PropShape::BOX,0,0.5,{0.05,0.5,_length});
-    sim.sim()->addProp(std::make_shared<rd::Prop>(wall),{_width,0.5,0},{1.0,0.0,0.0,0.0});
-    sim.sim()->addProp(std::make_shared<rd::Prop>(wall),{-_width,0.5,0},{1.0,0.0,0.0,0.0});
-    rd::Prop wall2(rd::PropShape::BOX,0,0.5,{_width,0.5,0.0});
-    sim.sim()->addProp(std::make_shared<rd::Prop>(wall2),{0,0.5,_length},{1.0,0.0,0.0,0.0});
-    sim.sim()->addProp(std::make_shared<rd::Prop>(wall2),{0,0.5,-_length},{1.0,0.0,0.0,0.0});
+        rd::Prop wall(rd::PropShape::BOX,0,0.5,{0.05,0.5,_length});
+        sim.sim()->addProp(std::make_shared<rd::Prop>(wall),{_width,0.5,0},{1.0,0.0,0.0,0.0});
+        sim.sim()->addProp(std::make_shared<rd::Prop>(wall),{-_width,0.5,0},{1.0,0.0,0.0,0.0});
+        rd::Prop wall2(rd::PropShape::BOX,0,0.5,{_width,0.5,0.0});
+        sim.sim()->addProp(std::make_shared<rd::Prop>(wall2),{0,0.5,_length},{1.0,0.0,0.0,0.0});
+        sim.sim()->addProp(std::make_shared<rd::Prop>(wall2),{0,0.5,-_length},{1.0,0.0,0.0,0.0});
+        _initialized = true;
+    }
 }
 
 
