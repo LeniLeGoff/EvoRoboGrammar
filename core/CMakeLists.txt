@@ -35,8 +35,9 @@ set(THREADPOOL_INCLUDE_DIRS ${PROJECT_SOURCE_DIR}/extern/ThreadPool)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build TinyXML2 shared libraries")
 set(BUILD_TESTS OFF CACHE BOOL "Build TinyXML2 test programs")
-set(TINYXML2_ROOT ${PROJECT_SOURCE_DIR}/extern/tinyxml2)
-add_subdirectory(${TINYXML2_ROOT} ${CMAKE_BINARY_DIR}/tinyxml2)
+# set(TINYXML2_ROOT ${PROJECT_SOURCE_DIR}/extern/tinyxml2)
+# find_package(TinyXML2 REQUIRED)
+# add_subdirectory(${TINYXML2_ROOT} ${CMAKE_BINARY_DIR}/tinyxml2)
 
 set(ROBOTDESIGN_SOURCES
     src/graph_build.cpp
@@ -71,6 +72,8 @@ add_library(${LIBRARY_NAME}
 
 target_include_directories(${LIBRARY_NAME} PUBLIC
     include
+)
+target_include_directories(${LIBRARY_NAME} SYSTEM PUBLIC
     /usr/include/eigen3
     ${BULLET_INCLUDE_DIRS}
     # ${EIGEN_INCLUDE_DIRS}
@@ -81,12 +84,12 @@ target_include_directories(${LIBRARY_NAME} PUBLIC
 
 
 
-target_include_directories(${LIBRARY_NAME} PRIVATE
+target_include_directories(${LIBRARY_NAME} SYSTEM PRIVATE
     ${LODEPNG_INCLUDE_DIRS}
-    ${TINYXML2_INCLUDE_DIRS}
+    # ${TINYXML2_INCLUDE_DIRS}
 )
 if(WITH_RENDERING)
-target_include_directories(${LIBRARY_NAME} PUBLIC
+target_include_directories(${LIBRARY_NAME} SYSTEM PUBLIC
         ${GLEW_INCLUDE_DIRS}
         ${GLFW_INCLUDE_DIRS}
 )

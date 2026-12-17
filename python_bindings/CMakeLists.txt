@@ -6,17 +6,31 @@ set(LIBRARY_NAME pyrobotdesign)
 find_package(pybind11)
 #set(PYBIND11_ROOT ${PROJECT_SOURCE_DIR}/extern/pybind11)
 #add_subdirectory(${PYBIND11_ROOT} ${CMAKE_BINARY_DIR}/pybind11)
-pybind11_add_module(${LIBRARY_NAME}
-    py_eigen_geometry.cpp
-    py_graph.cpp
-    py_optim.cpp
-    py_prop.cpp
-    py_render.cpp
-    py_robot.cpp
-    py_robot_design.cpp
-    py_sim.cpp
-    py_value.cpp
-)
+
+if(WITH_RENDERING)
+    pybind11_add_module(${LIBRARY_NAME}
+        py_eigen_geometry.cpp
+        py_graph.cpp
+        py_optim.cpp
+        py_prop.cpp
+        py_render.cpp
+        py_robot.cpp
+        py_robot_design.cpp
+        py_sim.cpp
+        py_value.cpp
+    )
+else()
+    pybind11_add_module(${LIBRARY_NAME}
+        py_eigen_geometry.cpp
+        py_graph.cpp
+        py_optim.cpp
+        py_prop.cpp
+        py_robot.cpp
+        py_robot_design.cpp
+        py_sim.cpp
+        py_value.cpp
+    )
+endif()
 
 set_target_properties(${LIBRARY_NAME} PROPERTIES
     PREFIX ""

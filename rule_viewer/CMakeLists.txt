@@ -16,7 +16,7 @@ add_executable(${EXECUTABLE_NAME}
     ${LODEPNG_SOURCES}
 )
 
-target_include_directories(${EXECUTABLE_NAME} PRIVATE
+target_include_directories(${EXECUTABLE_NAME} SYSTEM PRIVATE
     ${ARGS_INCLUDE_DIRS}
     ${EIGEN_INCLUDE_DIRS}
     ${LODEPNG_INCLUDE_DIRS}
