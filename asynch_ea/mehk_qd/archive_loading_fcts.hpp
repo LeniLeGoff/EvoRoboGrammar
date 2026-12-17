@@ -169,4 +169,44 @@ void load_infinite_grid_archive(apear::InfiniteGridArchive<std::shared_ptr<ind_t
 
 }
 
+template<class archive_t, class ind_t>
+void write_archive_to_file(archive_t &archive, const std::string &log_folder){
+    using IndPtr = std::shared_ptr<ind_t>;
+    std::vector<IndPtr> inds;
+    
+    inds = archive.get_solutions();
+    
+    if(inds.empty())
+        return;
+
+    std::ifstream ifs(log_folder + "/parent_pool.csv");
+    std::vector<std::string> lines;
+    std::string line;
+    if(ifs){
+        while(std::getline(ifs,line)){
+            lines.push_back(line);
+        }
+        ifs.close();
+    }else{
+        std::cerr << "Unable to open " << log_folder << "/parent_pool.csv" << std::endl;
+        return;
+    }
+    if(!lines.empty()){
+        lines.pop_back();
+    }
+    std::ofstream ofs;
+    ofs.open(log_folder + "/parent_pool.csv",std::ios::trunc);
+    if(!ofs){
+        std::cerr << "Unable to open " << log_folder << "/parent_pool.csv" << std::endl;
+        return;
+    }
+    for(const std::string &line: lines)
+        ofs << line << std::endl;
+    std::stringstream sstr;
+    sstr << inds.front()->get_morph_genome()->id() << "," << inds.front()->get_objectives()[0] << "," << inds.front()->get_sparsity_score();
+    for(size_t i = 1; i < inds.size(); i++)
+        sstr << ";" << inds.at(i)->get_morph_genome()->id() << "," << inds.at(i)->get_objectives()[0] << "," << inds.at(i)->get_sparsity_score();
+    ofs << sstr.str() << std::endl;
+    ofs.close();
+}
 }//ea_rg

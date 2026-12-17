@@ -20,7 +20,8 @@ PYBIND11_MODULE(py_async_ea, m, py::mod_gil_not_used()){
     py::class_<RoboGrammarGenome,std::shared_ptr<RoboGrammarGenome>>(m,"RoboGrammarGenome")
         .def(py::init<>())
         .def("get_graph",&RoboGrammarGenome::get_graph)
-        .def("get_rule_seq",&RoboGrammarGenome::get_rule_seq);
+        .def("get_rule_seq",&RoboGrammarGenome::get_rule_seq)
+        .def("to_string",&RoboGrammarGenome::to_string);
 
     py::class_<RoboGrammarInd,std::shared_ptr<RoboGrammarInd>>(m,"RoboGrammarInd")
         .def(py::init<>())
@@ -30,21 +31,25 @@ PYBIND11_MODULE(py_async_ea, m, py::mod_gil_not_used()){
         .def("id",&RoboGrammarInd::id)
         .def("get_morph_genome",&RoboGrammarInd::get_morph_genome);
 
+
     py::class_<UArchive>(m,"UnstructuredArchive")
         .def(py::init<>())
         .def(py::init<int,UArchive::distance_fct_t,UArchive::comparator_t,selector_t,int>())
-        .def("compute_sparsity_score",&UArchive::compute_sparsity_scores)
+        .def("compute_sparsity_scores",&UArchive::compute_sparsity_scores)
         .def("get_solutions",&UArchive::get_solutions);
 
     py::class_<GArchive>(m,"InfiniteGridArchive")
         .def(py::init<>())
         .def(py::init<const std::vector<double>&,GArchive::comparator_t, GArchive::descriptor_t,
                       selector_t>())
-        .def("get_solutions",&UArchive::get_solutions);
+        .def("compute_sparsity_scores",&GArchive::compute_sparsity_scores<int>)
+        .def("get_solutions",&GArchive::get_solutions);
 
     m.def("load_unstructured_archive",&ea_rg::load_unstructured_archive<RoboGrammarInd>);
     m.def("load_infinite_grid_archive",&ea_rg::load_infinite_grid_archive<RoboGrammarInd>);
-
+    m.def("write_unstructured_archive_to_file",&ea_rg::write_archive_to_file<UArchive,RoboGrammarInd>);
+    m.def("write_infinite_grid_archive_to_file",&ea_rg::write_archive_to_file<GArchive,RoboGrammarInd>);
+    
     py::class_<ea_rg::selectors>(m,"selectors")
         .def_readonly_static("random",&ea_rg::selectors::random)
         .def_readonly_static("sparsity",&ea_rg::selectors::sparsity)
