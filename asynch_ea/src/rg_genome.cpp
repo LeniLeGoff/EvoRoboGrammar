@@ -82,8 +82,11 @@ void RoboGrammarGenome::make_graph(){
 
 std::string RoboGrammarGenome::to_string() const{
     std::string str = "";
-    for(const rule_idx_t &rule_idx : _rule_seq)
-        str += std::to_string(rule_idx.first) + "," + std::to_string(rule_idx.second) + " ";
+    str+= std::to_string(_rule_seq[0].first) + "," + std::to_string(_rule_seq[0].second);
+    for(size_t i = 1; i < _rule_seq.size(); ++i){
+        const rule_idx_t &rule_idx = _rule_seq[i];
+        str += " " + std::to_string(rule_idx.first) + "," + std::to_string(rule_idx.second);
+    }
     return str;
 }
 
