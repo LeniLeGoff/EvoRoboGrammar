@@ -34,6 +34,8 @@ import environments as rg_env
 import arguments as rg_args
 import sys
 import multiprocessing
+import secrets
+from datetime import datetime
 from utils import convert_rule_pairs_to_list,string_to_rule_pairs
 
 
@@ -156,7 +158,7 @@ class SAC:
         self.checkpoint = Checkpoint(policy=self.policy_module,format="directory",)
         self.trainer = SACTrainer(
         collector=self.collector,
-        total_frames=1000000,
+        total_frames=100000,
         frame_skip=1,
         optim_steps_per_batch=100,
         loss_module=self.loss_module,
@@ -166,7 +168,7 @@ class SAC:
         logger=self.logger,
         log_interval=parameters["log_interval"],
         checkpoint=self.checkpoint,
-        checkpoint_rotation=CheckpointRotation(parameters["exp_name"] + "/checkpoints", keep_last=5,keep_best=("reward",'max')),
+        checkpoint_rotation=CheckpointRotation(parameters["log_dir"] + "/" + parameters["exp_name"] + "/checkpoints", keep_last=5,keep_best=("reward",'max')),
         checkpoint_metadata=checkpoint_metadata,)
 
         self.buffer_hook = ReplayBufferTrainer(
@@ -223,7 +225,12 @@ if __name__ == "__main__":
     if torch.cuda.is_available() and not is_fork
     else torch.device("cpu"))
 
+    time_stamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
+    rdn = secrets.randbits(32)
+    time_stamp = time_stamp + "_" + str(rdn)
     
+    parameters["exp_name"] = parameters["exp_name"] + "_" + time_stamp
+
     print("Converting rule_sequence from async_ea format to RoboGrammar format")
     # converting rule_sequence from async_ea format to RoboGrammar format
     print(args.rule_sequence)

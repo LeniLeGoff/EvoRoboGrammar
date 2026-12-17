@@ -42,7 +42,7 @@ policy_module = sac.make_policy_module(env, actor_network)
 # )
 
 checkpoint = Checkpoint(policy=policy_module)
-checkpoint.load("sac_forward_walking/checkpoints/checkpoint-000001000944",
+checkpoint.load(args.checkpoint_file,
                 components=["policy"])
 
 policy_module.eval()
@@ -52,8 +52,8 @@ torch.no_grad()
 action =policy_module(env.reset())
 def callback(a,b):
     env.render()
-    time.sleep(0.05)
-rollout = env.rollout(10000,policy_module,callback)
+    time.sleep(0.1)
+rollout = env.rollout(100000,policy_module,callback)
 print(rollout["next","reward"].max().item())
 print(rollout["step_count"].sum().item())
 # for i in range(1000):

@@ -40,7 +40,14 @@ def get_parser():
         type=int,
         default=10,
         help='log interval, one log per n updates (default: 10)')
-        
+    
+    # checkpoint_file
+    parser.add_argument(
+        '--checkpoint-file',
+        type=str,
+        default=None,
+        help='checkpoint file to load (default: None)')
+
     # default RL args
     parser.add_argument(
         '--algo', default='ppo', help='algorithm to use: a2c | ppo | acktr')
