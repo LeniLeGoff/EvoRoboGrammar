@@ -53,26 +53,30 @@ MovementExploStability::MovementExploStability(const apear_st::ParametersMapPtr 
     nbr_nearest_neighbours = apear_st::getParameter<apear_st::Integer>(param,"#nbrNearestNeighbours").value;
     x_norm = apear_st::getParameter<apear_st::Sequence<double>>(param,"#arenaSize").value[0];
     y_norm = apear_st::getParameter<apear_st::Sequence<double>>(param,"#arenaSize").value[1];
+    position_importance = apear_st::getParameter<apear_st::Double>(param,"#positionImportance").value;
 }
 
 std::vector<double> MovementExploStability::operator()(RoboGrammarSimulator &sim){
+    std::vector<double> obj = instant_reward(sim);
+    stab_scores.clear();
+    explo_scores.clear();
+    poses_archive.clear();
+    time_step = 0;
+    return obj;
+}
+
+std::vector<double> MovementExploStability::instant_reward(RoboGrammarSimulator &){
     if(time_step == 0)
         return {0};
     double explo_score = 0;
     for(const double& score: explo_scores)
         explo_score += score;
-    double stab_score = 0;
-    for(const double& score: stab_scores)
-        stab_score += score;
-    double obj = explo_score + stab_score/time_step;
-    stab_scores.clear();
-    explo_scores.clear();
-    poses_archive.clear();
-    time_step = 0;
+    // double stab_score = 0;
+    // for(const double& score: stab_scores)
+    //     stab_score += score;
+    double obj = explo_score; //+ stab_score/time_step;
     return {obj};
 }
-
-
 bool MovementExploStability::update(RoboGrammarSimulator &sim){
     rd::Vector3 position;
     rd::Quaternion orientation;
@@ -85,7 +89,7 @@ bool MovementExploStability::update(RoboGrammarSimulator &sim){
     }
 
     Eigen::VectorXd pose(7);
-    pose << position[0]/x_norm,position[1],position[2]/y_norm,
+    pose << position[0]/x_norm*position_importance,position[1],position[2]/y_norm*position_importance,
         orientation.x(),orientation.y(),orientation.z(),orientation.w();
     poses_archive.push_back(pose);
 
@@ -96,7 +100,7 @@ bool MovementExploStability::update(RoboGrammarSimulator &sim){
         return true;
 
     compute_exploration_score();
-    compute_stability_score();
+    // compute_stability_score();
     return true;
 }
 
@@ -160,7 +164,9 @@ void FlatArena::init(Sim &sim){
 std::vector<double> FlatArena::fitness_function(Sim &sim){
     return (*_fitness_fct)(sim);
 }
-
+std::vector<double> FlatArena::instant_reward(Sim &sim){
+    return _fitness_fct->instant_reward(sim);
+}
 bool FlatArena::update(double time, Sim &sim){
     return _fitness_fct->update(sim);
 }

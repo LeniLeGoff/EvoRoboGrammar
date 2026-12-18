@@ -38,10 +38,10 @@ int main(int argc, char** argv){
         rule_seq.push_back(std::make_pair(rules[i],rules[i+1]));
     }
 
-    double ctrl_freq = settings::getParameter<settings::Double>(parameters,"#ctrlFreq").value;
-    double time_step = settings::getParameter<settings::Double>(parameters,"#simTimeStep").value;
+    // double ctrl_freq = settings::getParameter<settings::Double>(parameters,"#ctrlFreq").value;
+    // double time_step = settings::getParameter<settings::Double>(parameters,"#simTimeStep").value;
     std::vector<double> arena_size = settings::getParameter<settings::Sequence<double>>(parameters,"#arenaSize").value;
-    ea_rg::FlatArena env(arena_size[0],arena_size[1],ea_rg::fitness::Dummy());
+    ea_rg::FlatArena env(arena_size[0],arena_size[1],ea_rg::fitness::MovementExploStability(parameters));
 
     HKInd::Ptr ind = std::make_shared<HKInd>(rand_num,parameters);
     ind->init();
@@ -49,21 +49,24 @@ int main(int argc, char** argv){
     ea_rg::RoboGrammarSimulator sim(parameters,rand_num,false);
     env.init(sim);
     sim.init(ind);
-    int count = 0;
+    // int count = 0;
     do{
         sim.update_robot(ind);
-        int step_counter = static_cast<int>(std::round(sim.time()/time_step));
-        int ctrl_step  = static_cast<int>(std::round(ctrl_freq/time_step));
-        if(step_counter%ctrl_step == 0)
-            print::rollout(sim,false);
-        print::torques(sim);
+        env.update(sim.time(),sim);
+        // int step_counter = static_cast<int>(std::round(sim.time()/time_step));
+        // int ctrl_step  = static_cast<int>(std::round(ctrl_freq/time_step));
+        // if(step_counter%ctrl_step == 0)
+        //     print::rollout(sim,false);
+        // print::torques(sim);
         // print::pose(sim);
-        sleep(time_step);
+        // sleep(time_step);
         // sim.get_sim()->saveState();
         // std::stringstream sstr;
         // sstr << "simulation_state_" << count;
         // sim.get_sim()->write_state(sstr.str());
-        count++;
+        // count++;
+        std::vector<double> objs = env.instant_reward(sim);
+        std::cout << "Time: " << sim.time() << " Fitness: " << objs[0] << std::endl;
     }while(sim.step());
 
 

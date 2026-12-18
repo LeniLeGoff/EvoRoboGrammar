@@ -14,6 +14,7 @@ struct Function{
     using Ptr = std::shared_ptr<Function>;
     using ConstPtr = std::shared_ptr<const Function>;
     virtual std::vector<double> operator()(RoboGrammarSimulator&) = 0;
+    virtual std::vector<double> instant_reward(RoboGrammarSimulator&){return {0};}
     virtual bool update(RoboGrammarSimulator&){return true;}
 };
 
@@ -48,6 +49,7 @@ struct MovementExploStability: public Function{
     MovementExploStability(const apear::settings::ParametersMapPtr& param);
 
     std::vector<double> operator()(RoboGrammarSimulator &) override;
+    std::vector<double> instant_reward(RoboGrammarSimulator&) override;
     bool update(RoboGrammarSimulator&) override;
     void compute_stability_score();
     void compute_exploration_score();
@@ -61,6 +63,7 @@ private:
     double stability_threshold;
     int nbr_nearest_neighbours;
     double x_norm,y_norm;
+    double position_importance = 1;
 };
 
 }//fitness
@@ -80,6 +83,7 @@ public:
     FlatTerrain(fit_t fit): _fitness_fct(std::make_shared<fit_t>(fit)){}
     void init(Sim &sim) override;
     std::vector<double> fitness_function(Sim &sim) override;
+
     bool update(double time,Sim &sim) override;
 private:
     fitness::Function::Ptr _fitness_fct = nullptr;
@@ -98,6 +102,7 @@ public:
     {}
     void init(Sim &sim) override;
     std::vector<double> fitness_function(Sim &sim) override;
+    std::vector<double> instant_reward(Sim &sim);
     bool update(double time,Sim &sim) override;
 private:
     fitness::Function::Ptr _fitness_fct = nullptr;
